@@ -1,6 +1,6 @@
 # retro-audio-engine
 
-Procedural game sound effects via Web Audio API. No external files—phasers, explosions, alerts, victory fanfares synthesized on the fly.
+Procedural game sound effects via Web Audio API. No external files: phasers, explosions, alerts, victory fanfares synthesized on the fly.
 
 ## Installation
 
@@ -25,6 +25,9 @@ audioEngine.playVictory();
 audioEngine.setVolume(0.5);
 audioEngine.setEnabled(false); // mute
 ```
+
+Volume zero silences newly triggered sounds. Volume and enabled settings do not
+change sounds already playing.
 
 ## Sounds
 
@@ -80,7 +83,7 @@ const ui = new AudioEngine({ volume: 0.3 });
 
 ## Browser Autoplay
 
-Browsers block audio until user interaction. The engine handles this automatically—just trigger your first sound from a click handler:
+Browsers block audio until user interaction. The engine resumes audio automatically when you trigger your first sound from a click handler:
 
 ```typescript
 button.addEventListener('click', () => {
@@ -88,7 +91,8 @@ button.addEventListener('click', () => {
 }, { once: true });
 ```
 
-Or manually: `await audioEngine.resume();`
+Or call `await audioEngine.resume();` from a user interaction handler to initialize
+and resume audio before playing the first sound.
 
 ## Parameters
 
@@ -115,6 +119,17 @@ class Game {
   }
 }
 ```
+
+## Development
+
+```bash
+npm ci
+npm run check
+npm test
+```
+
+`npm test` builds the library and runs audio-control tests with a mock Web Audio
+context. Audible output and browser autoplay behavior still require browser testing.
 
 ## License
 

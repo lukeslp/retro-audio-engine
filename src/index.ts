@@ -61,9 +61,10 @@ export class AudioEngine {
 
   /**
    * Initialize the AudioContext lazily (required after user gesture).
-   * Called automatically by sound methods.
+   * Called automatically by sound methods. Resume can be deferred so the
+   * public resume() method can await the operation.
    */
-  private initContext(): AudioContext | null {
+  private initContext(autoResume = true): AudioContext | null {
     if (!this.context) {
       try {
         this.context = new AudioContext();
@@ -73,7 +74,7 @@ export class AudioEngine {
       }
     }
     // Resume if suspended (browser autoplay policy)
-    if (this.context.state === 'suspended') {
+    if (autoResume && this.context.state === 'suspended') {
       this.context.resume();
     }
     return this.context;
@@ -110,12 +111,13 @@ export class AudioEngine {
   }
 
   /**
-   * Resume the AudioContext if suspended.
+   * Initialize the AudioContext and resume it if suspended.
    * Useful after user interaction.
    */
   async resume(): Promise<void> {
-    if (this.context?.state === 'suspended') {
-      await this.context.resume();
+    const ctx = this.initContext(false);
+    if (ctx?.state === 'suspended') {
+      await ctx.resume();
     }
   }
 
@@ -130,7 +132,7 @@ export class AudioEngine {
    * @param duration - Sound duration in seconds. Default: 0.15
    */
   playLaser(duration = 0.15): void {
-    if (!this.enabled) return;
+    if (!this.enabled || this.volume === 0) return;
     const ctx = this.initContext();
     if (!ctx) return;
 
@@ -146,7 +148,7 @@ export class AudioEngine {
 
     gainNode.gain.setValueAtTime(this.volume * 0.3, ctx.currentTime);
     gainNode.gain.exponentialRampToValueAtTime(
-      0.01,
+      this.volume * 0.01,
       ctx.currentTime + duration
     );
 
@@ -171,7 +173,7 @@ export class AudioEngine {
    * @param duration - Sound duration in seconds. Default: 0.3
    */
   playTorpedo(duration = 0.3): void {
-    if (!this.enabled) return;
+    if (!this.enabled || this.volume === 0) return;
     const ctx = this.initContext();
     if (!ctx) return;
 
@@ -187,7 +189,7 @@ export class AudioEngine {
 
     gainNode.gain.setValueAtTime(this.volume * 0.5, ctx.currentTime);
     gainNode.gain.exponentialRampToValueAtTime(
-      0.01,
+      this.volume * 0.01,
       ctx.currentTime + duration
     );
 
@@ -214,7 +216,7 @@ export class AudioEngine {
    * White noise burst with rapid decay.
    */
   playExplosion(): void {
-    if (!this.enabled) return;
+    if (!this.enabled || this.volume === 0) return;
     const ctx = this.initContext();
     if (!ctx) return;
 
@@ -241,7 +243,7 @@ export class AudioEngine {
 
     gainNode.gain.setValueAtTime(this.volume * 0.8, ctx.currentTime);
     gainNode.gain.exponentialRampToValueAtTime(
-      0.01,
+      this.volume * 0.01,
       ctx.currentTime + duration
     );
 
@@ -257,7 +259,7 @@ export class AudioEngine {
    * Short, punchy impact with distortion.
    */
   playHit(): void {
-    if (!this.enabled) return;
+    if (!this.enabled || this.volume === 0) return;
     const ctx = this.initContext();
     if (!ctx) return;
 
@@ -274,7 +276,7 @@ export class AudioEngine {
 
     gainNode.gain.setValueAtTime(this.volume * 0.4, ctx.currentTime);
     gainNode.gain.exponentialRampToValueAtTime(
-      0.01,
+      this.volume * 0.01,
       ctx.currentTime + duration
     );
 
@@ -290,7 +292,7 @@ export class AudioEngine {
    * Metallic ping with reverb-like decay.
    */
   playShieldHit(): void {
-    if (!this.enabled) return;
+    if (!this.enabled || this.volume === 0) return;
     const ctx = this.initContext();
     if (!ctx) return;
 
@@ -307,7 +309,7 @@ export class AudioEngine {
 
     gainNode.gain.setValueAtTime(this.volume * 0.3, ctx.currentTime);
     gainNode.gain.exponentialRampToValueAtTime(
-      0.01,
+      this.volume * 0.01,
       ctx.currentTime + duration
     );
 
@@ -327,7 +329,7 @@ export class AudioEngine {
    * Rising frequency sweep with harmonic overtones.
    */
   playWarp(): void {
-    if (!this.enabled) return;
+    if (!this.enabled || this.volume === 0) return;
     const ctx = this.initContext();
     if (!ctx) return;
 
@@ -350,13 +352,13 @@ export class AudioEngine {
       ctx.currentTime + duration * 0.7
     );
 
-    gainNode.gain.setValueAtTime(0.01, ctx.currentTime);
+    gainNode.gain.setValueAtTime(this.volume * 0.01, ctx.currentTime);
     gainNode.gain.linearRampToValueAtTime(
       this.volume * 0.4,
       ctx.currentTime + duration * 0.3
     );
     gainNode.gain.exponentialRampToValueAtTime(
-      0.01,
+      this.volume * 0.01,
       ctx.currentTime + duration
     );
 
@@ -382,7 +384,7 @@ export class AudioEngine {
    * Gentle descending tone with soft landing.
    */
   playDock(): void {
-    if (!this.enabled) return;
+    if (!this.enabled || this.volume === 0) return;
     const ctx = this.initContext();
     if (!ctx) return;
 
@@ -399,7 +401,7 @@ export class AudioEngine {
 
     gainNode.gain.setValueAtTime(this.volume * 0.2, ctx.currentTime);
     gainNode.gain.exponentialRampToValueAtTime(
-      0.01,
+      this.volume * 0.01,
       ctx.currentTime + duration
     );
 
@@ -419,7 +421,7 @@ export class AudioEngine {
    * Short, crisp beep.
    */
   playClick(): void {
-    if (!this.enabled) return;
+    if (!this.enabled || this.volume === 0) return;
     const ctx = this.initContext();
     if (!ctx) return;
 
@@ -432,7 +434,7 @@ export class AudioEngine {
 
     gainNode.gain.setValueAtTime(this.volume * 0.15, ctx.currentTime);
     gainNode.gain.exponentialRampToValueAtTime(
-      0.01,
+      this.volume * 0.01,
       ctx.currentTime + duration
     );
 
@@ -448,7 +450,7 @@ export class AudioEngine {
    * Slightly longer than click with two tones.
    */
   playBeep(): void {
-    if (!this.enabled) return;
+    if (!this.enabled || this.volume === 0) return;
     const ctx = this.initContext();
     if (!ctx) return;
 
@@ -462,7 +464,7 @@ export class AudioEngine {
 
     gainNode.gain.setValueAtTime(this.volume * 0.2, ctx.currentTime);
     gainNode.gain.exponentialRampToValueAtTime(
-      0.01,
+      this.volume * 0.01,
       ctx.currentTime + duration
     );
 
@@ -484,7 +486,7 @@ export class AudioEngine {
    * @param pulses - Number of alert pulses. Default: 3
    */
   playAlert(pulses = 3): void {
-    if (!this.enabled) return;
+    if (!this.enabled || this.volume === 0) return;
     const ctx = this.initContext();
     if (!ctx) return;
 
@@ -532,7 +534,7 @@ export class AudioEngine {
    * Triumphant ascending arpeggio.
    */
   playVictory(): void {
-    if (!this.enabled) return;
+    if (!this.enabled || this.volume === 0) return;
     const ctx = this.initContext();
     if (!ctx) return;
 
@@ -550,7 +552,7 @@ export class AudioEngine {
 
       gainNode.gain.setValueAtTime(this.volume * 0.25, startTime);
       gainNode.gain.exponentialRampToValueAtTime(
-        0.01,
+        this.volume * 0.01,
         startTime + noteDuration * 1.5
       );
 
@@ -574,7 +576,7 @@ export class AudioEngine {
    * Descending minor arpeggio.
    */
   playDefeat(): void {
-    if (!this.enabled) return;
+    if (!this.enabled || this.volume === 0) return;
     const ctx = this.initContext();
     if (!ctx) return;
 
@@ -592,7 +594,7 @@ export class AudioEngine {
 
       gainNode.gain.setValueAtTime(this.volume * 0.2, startTime);
       gainNode.gain.exponentialRampToValueAtTime(
-        0.01,
+        this.volume * 0.01,
         startTime + noteDuration * 1.5
       );
 
@@ -620,7 +622,7 @@ export class AudioEngine {
    * Quick ascending two-note jingle.
    */
   playCoin(): void {
-    if (!this.enabled) return;
+    if (!this.enabled || this.volume === 0) return;
     const ctx = this.initContext();
     if (!ctx) return;
 
@@ -638,7 +640,7 @@ export class AudioEngine {
 
       gainNode.gain.setValueAtTime(this.volume * 0.2, startTime);
       gainNode.gain.exponentialRampToValueAtTime(
-        0.01,
+        this.volume * 0.01,
         startTime + noteDuration * 2
       );
 
@@ -662,7 +664,7 @@ export class AudioEngine {
    * Rising sweep with harmonic shimmer.
    */
   playPowerUp(): void {
-    if (!this.enabled) return;
+    if (!this.enabled || this.volume === 0) return;
     const ctx = this.initContext();
     if (!ctx) return;
 
@@ -687,7 +689,7 @@ export class AudioEngine {
 
     gainNode.gain.setValueAtTime(this.volume * 0.25, ctx.currentTime);
     gainNode.gain.exponentialRampToValueAtTime(
-      0.01,
+      this.volume * 0.01,
       ctx.currentTime + duration
     );
 
@@ -710,7 +712,7 @@ export class AudioEngine {
    * Quick ascending note.
    */
   playJump(): void {
-    if (!this.enabled) return;
+    if (!this.enabled || this.volume === 0) return;
     const ctx = this.initContext();
     if (!ctx) return;
 
@@ -727,7 +729,7 @@ export class AudioEngine {
 
     gainNode.gain.setValueAtTime(this.volume * 0.25, ctx.currentTime);
     gainNode.gain.exponentialRampToValueAtTime(
-      0.01,
+      this.volume * 0.01,
       ctx.currentTime + duration
     );
 
@@ -750,7 +752,7 @@ export class AudioEngine {
     duration = 0.2,
     waveform: OscillatorType = 'sine'
   ): void {
-    if (!this.enabled) return;
+    if (!this.enabled || this.volume === 0) return;
     const ctx = this.initContext();
     if (!ctx) return;
 
@@ -762,7 +764,7 @@ export class AudioEngine {
 
     gainNode.gain.setValueAtTime(this.volume * 0.3, ctx.currentTime);
     gainNode.gain.exponentialRampToValueAtTime(
-      0.01,
+      this.volume * 0.01,
       ctx.currentTime + duration
     );
 
