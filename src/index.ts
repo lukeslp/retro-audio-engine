@@ -81,7 +81,8 @@ export class AudioEngine {
   }
 
   /**
-   * Enable or disable all sound output.
+   * Enable or disable sound for newly triggered sounds. A sound that is
+   * already playing finishes.
    */
   setEnabled(enabled: boolean): void {
     this.enabled = enabled;
@@ -573,7 +574,7 @@ export class AudioEngine {
 
   /**
    * Play a defeat/game over sound.
-   * Descending minor arpeggio.
+   * Four descending notes: G4, F4, E4, C4.
    */
   playDefeat(): void {
     if (!this.enabled || this.volume === 0) return;

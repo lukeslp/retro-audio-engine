@@ -211,6 +211,12 @@ for (const [method, waveform, direction] of [
   });
 }
 
+test('defeat descends through G4, F4, E4 and C4, the notes its comment lists', () => {
+  const notes = scheduledNotes(record('playDefeat').sources);
+  assert.deepEqual(notes, [392, 349, 330, 262]);
+  assert.deepEqual(notes.map(noteNumber), [67, 65, 64, 60]);
+});
+
 test('custom tone honors frequency, duration and each documented waveform', () => {
   for (const [frequency, duration, waveform] of [
     [440, 0.2, 'sine'],
