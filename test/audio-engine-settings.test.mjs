@@ -109,3 +109,13 @@ test('import, playback and resume are safe without AudioContext', async () => {
     console.warn = warn;
   }
 });
+
+test('setVolume keeps volumes in range and leaves in-range values alone', () => {
+  const engine = new AudioEngine();
+  for (const [requested, expected] of [[0, 0], [0.25, 0.25], [1, 1], [1.5, 1], [100, 1], [-0.5, 0], [-100, 0]]) {
+    engine.setVolume(requested);
+    // The docstring documents 0 (silent) to 1 (full); the clamp is the implementation's choice.
+    assert.equal(engine.getVolume(), expected, `setVolume(${requested})`);
+  }
+  assert.equal(new AudioEngine({ volume: 0.7 }).getVolume(), 0.7);
+});
